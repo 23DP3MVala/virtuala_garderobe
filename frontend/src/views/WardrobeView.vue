@@ -166,6 +166,11 @@ onMounted(() => {
   fetchClothes()
 })
 
+const toggleAddForm = () => {
+  showAddForm.value = !showAddForm.value
+  showWardrobe.value = false
+}
+
 const toggleWardrobe = () => {
   showWardrobe.value = !showWardrobe.value
 
@@ -173,6 +178,14 @@ const toggleWardrobe = () => {
     showAddForm.value = false
     fetchClothes()
   }
+}
+
+const formatDate = (date) => {
+  if (!date) {
+    return ''
+  }
+
+  return new Date(date).toLocaleDateString('lv-LV')
 }
 </script>
 
@@ -191,9 +204,9 @@ const toggleWardrobe = () => {
 
     <main class="content">
       <section class="welcome-card">
-        <h2>{{ userName }}, sveicināts garderobē!</h2>
+        <h2>{{ userName }}, sveicināti garderobē!</h2>
         <p>
-          Šeit vēlāk varēsi pievienot apģērbus, sakārtot tos pēc kategorijām
+          Šeit vari pievienot apģērbus, sakārtot tos pēc kategorijām
           un veidot apģērbu kombinācijas.
         </p>
       </section>
@@ -216,7 +229,7 @@ const toggleWardrobe = () => {
       </section>
 
       <section class="actions">
-        <button class="action-btn" @click="showAddForm = !showAddForm">
+        <button class="action-btn" @click="toggleAddForm">
           Pievienot apģērbu
         </button>
         <button class="action-btn">
@@ -324,7 +337,7 @@ const toggleWardrobe = () => {
           </p>
 
           <p v-if="item.purchase_date">
-            <strong>Iegādes datums:</strong> {{ item.purchase_date }}
+            <strong>Iegādes datums:</strong> {{ formatDate(item.purchase_date) }}
           </p>
 
           <button class="delete-btn" @click="deleteClothing(item.id)">
@@ -497,6 +510,7 @@ const toggleWardrobe = () => {
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 20px;
   margin-top: 25px;
+  align-items: start;
 }
 
 .clothing-card {
@@ -504,6 +518,7 @@ const toggleWardrobe = () => {
   padding: 18px;
   border-radius: 18px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  align-self: start;
 }
 
 .clothing-card img {
