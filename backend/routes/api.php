@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ClothingController;
+use App\Http\Controllers\OutfitController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -15,6 +16,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/clothes', [ClothingController::class, 'index']);
     Route::post('/clothes', [ClothingController::class, 'store']);
     Route::delete('/clothes/{clothing}', [ClothingController::class, 'destroy']);
+    Route::get('/outfits', [OutfitController::class, 'index']);
+    Route::post('/outfits', [OutfitController::class, 'store']);
+    Route::delete('/outfits/{outfit}', [OutfitController::class, 'destroy']);
+
 });
 
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {

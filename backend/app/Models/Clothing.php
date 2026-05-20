@@ -21,4 +21,9 @@ class Clothing extends Model
         'colors' => 'array',
         'purchase_date' => 'date',
     ];
+
+        public function outfits()
+    {
+        return $this->belongsToMany(Outfit::class, 'clothing_outfit');
+    }
 }

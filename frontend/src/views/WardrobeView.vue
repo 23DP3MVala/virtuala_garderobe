@@ -28,6 +28,13 @@ const season = ref('')
 const purchaseDate = ref('')
 const image = ref(null)
 
+const showOutfitForm = ref(false)
+const showOutfits = ref(false)
+
+const outfits = ref([])
+const outfitName = ref('')
+const selectedClothingIds = ref([])
+
 const token = localStorage.getItem('token')
 
 const handleImageChange = (event) => {
@@ -187,6 +194,122 @@ const formatDate = (date) => {
 
   return new Date(date).toLocaleDateString('lv-LV')
 }
+
+const toggleOutfitForm = () => {
+  showOutfitForm.value = !showOutfitForm.value
+  showAddForm.value = false
+  showWardrobe.value = false
+  showOutfits.value = false
+
+  if (showOutfitForm.value) {
+    fetchClothes()
+  }
+}
+
+const fetchOutfits = async () => {
+  try {
+    const response = await fetch('http://localhost:8000/api/outfits', {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      message.value = data.message || 'Neizdevās ielādēt tērpus'
+      return
+    }
+
+    outfits.value = data.outfits
+  } catch (error) {
+    message.value = 'Neizdevās savienoties ar serveri'
+  }
+}
+
+const addOutfit = async () => {
+  message.value = ''
+
+  try {
+    const response = await fetch('http://localhost:8000/api/outfits', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        name: outfitName.value,
+        clothing_ids: selectedClothingIds.value,
+      }),
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      if (data.errors) {
+        message.value = Object.values(data.errors).flat().join(' ')
+      } else {
+        message.value = data.message || 'Neizdevās izveidot tērpu'
+      }
+
+      return
+    }
+
+    outfits.value.unshift(data.outfit)
+
+    outfitName.value = ''
+    selectedClothingIds.value = []
+    showOutfitForm.value = false
+
+    message.value = 'Tērps veiksmīgi izveidots'
+  } catch (error) {
+    message.value = 'Neizdevās savienoties ar serveri'
+  }
+}
+
+const toggleOutfits = () => {
+  showOutfits.value = !showOutfits.value
+  showAddForm.value = false
+  showWardrobe.value = false
+  showOutfitForm.value = false
+
+  if (showOutfits.value) {
+    fetchOutfits()
+  }
+}
+
+const deleteOutfit = async (id) => {
+  const confirmDelete = confirm('Vai tiešām vēlies dzēst šo tērpu?')
+
+  if (!confirmDelete) {
+    return
+  }
+
+  try {
+    const response = await fetch(`http://localhost:8000/api/outfits/${id}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      message.value = data.message || 'Neizdevās dzēst tērpu'
+      return
+    }
+
+    outfits.value = outfits.value.filter((outfit) => outfit.id !== id)
+    message.value = 'Tērps izdzēsts'
+  } catch (error) {
+    message.value = 'Neizdevās savienoties ar serveri'
+  }
+}
 </script>
 
 <template>
@@ -232,12 +355,16 @@ const formatDate = (date) => {
         <button class="action-btn" @click="toggleAddForm">
           Pievienot apģērbu
         </button>
-        <button class="action-btn">
-          Izveidot komplektu
+        <button class="action-btn" @click="toggleOutfitForm">
+          Izveidot tērpu
         </button>
         <button class="action-btn" @click="toggleWardrobe">
           {{ showWardrobe ? 'Paslēpt garderobi' : 'Apskatīt garderobi' }}
-        </button>      
+        </button>     
+        <button class="action-btn" @click="toggleOutfits">
+        {{ showOutfits ? 'Paslēpt tērpus' : 'Apskatīt tērpus' }}
+        </button>
+ 
         </section>
       <section v-if="showAddForm" class="add-card">
         <h2>Pievienot apģērbu</h2>
@@ -301,6 +428,53 @@ const formatDate = (date) => {
         </p>
       </section>
 
+      <section v-if="showOutfitForm" class="add-card">
+        <h2>Izveidot tērpu</h2>
+
+        <label>
+          Tērpa nosaukums *
+          <input
+            v-model="outfitName"
+            type="text"
+            placeholder="Piemēram: Vasaras tērps"
+          />
+        </label>
+
+        <div class="clothing-select-list">
+          <h3>Izvēlies apģērbus *</h3>
+
+          <p v-if="clothes.length === 0" class="empty-message">
+            Vispirms pievieno apģērbus garderobei.
+          </p>
+
+          <label
+            v-for="item in clothes"
+            :key="item.id"
+            class="checkbox-card"
+          >
+            <input
+              v-model="selectedClothingIds"
+              type="checkbox"
+              :value="item.id"
+            />
+
+            <span>
+              {{ item.category }}
+              <small v-if="item.brand"> — {{ item.brand }}</small>
+              <small v-if="item.colors"> ({{ Array.isArray(item.colors) ? item.colors.join(', ') : item.colors }})</small>
+            </span>
+          </label>
+        </div>
+
+        <button class="save-btn" @click="addOutfit">
+          Saglabāt tērpu
+        </button>
+
+        <p v-if="message" class="message">
+          {{ message }}
+        </p>
+      </section>      
+
       <section v-if="showWardrobe" class="clothes-grid">
         <div
           v-for="item in clothes"
@@ -349,6 +523,38 @@ const formatDate = (date) => {
       <p v-if="showWardrobe && clothes.length === 0" class="empty-message">
         Garderobē vēl nav pievienots neviens apģērbs.
       </p>
+
+      <section v-if="showOutfits" class="outfits-grid">
+      <div
+        v-for="outfit in outfits"
+        :key="outfit.id"
+        class="outfit-card"
+      >
+        <h3>{{ outfit.name }}</h3>
+
+        <p>
+          <strong>Apģērbu skaits:</strong> {{ outfit.clothes.length }}
+        </p>
+
+        <ul>
+          <li
+            v-for="item in outfit.clothes"
+            :key="item.id"
+          >
+            {{ item.category }}
+            <span v-if="item.brand"> — {{ item.brand }}</span>
+          </li>
+        </ul>
+
+        <button class="delete-btn" @click="deleteOutfit(outfit.id)">
+          Dzēst tērpu
+        </button>
+      </div>
+    </section>
+
+    <p v-if="showOutfits && outfits.length === 0" class="empty-message">
+      Vēl nav izveidots neviens tērps.
+    </p>
     </main>
   </div>
 </template>
@@ -575,6 +781,64 @@ const formatDate = (date) => {
   text-align: center;
   color: #666;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.clothing-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.clothing-select-list h3 {
+  margin: 5px 0;
+}
+
+.checkbox-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: #f4f4f4;
+  border-radius: 10px;
+  font-weight: normal;
+}
+
+.checkbox-card input {
+  width: auto;
+}
+
+.checkbox-card small {
+  color: #666;
+}
+
+.outfits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 20px;
+  margin-top: 25px;
+  align-items: start;
+}
+
+.outfit-card {
+  background: white;
+  padding: 18px;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  align-self: start;
+}
+
+.outfit-card h3 {
+  margin-top: 0;
+}
+
+.outfit-card ul {
+  padding-left: 20px;
+  color: #555;
+}
+
+.outfit-card li {
+  margin-bottom: 6px;
 }
 
 @media (max-width: 700px) {
