@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Clothing;
+
+class ClothingController extends Controller
+{
+    public function index(Request $request)
+    {
+        $clothes = Clothing::where('user_id', $request->user()->id)
+            ->latest()
+            ->get();
+
+        return response()->json([
+            'clothes' => $clothes,
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'image' => ['nullable', 'image', 'max:2048'],
+            'category' => ['required', 'string', 'max:255'],
+            'colors' => ['required', 'array', 'min:1'],
+            'colors.*' => ['required', 'string', 'max:100'],
+            'material' => ['nullable', 'string', 'max:255'],
+            'brand' => ['nullable', 'string', 'max:255'],
+            'season' => ['nullable', 'string', 'max:255'],
+            'purchase_date' => ['nullable', 'date'],
+        ]);
+
+        $imagePath = null;
+
+        if ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('clothing-images', 'public');
+        }
+
+        $clothing = Clothing::create([
+            'user_id' => $request->user()->id,
+            'image' => $imagePath,
+            'category' => $validated['category'],
+            'colors' => $validated['colors'],
+            'material' => $validated['material'] ?? null,
+            'brand' => $validated['brand'] ?? null,
+            'season' => $validated['season'] ?? null,
+            'purchase_date' => $validated['purchase_date'] ?? null,
+        ]);
+
+        return response()->json([
+            'message' => 'Apģērbs veiksmīgi pievienots',
+            'clothing' => $clothing,
+        ], 201);
+    }
+
+    public function destroy(Request $request, Clothing $clothing)
+    {
+        if ($clothing->user_id !== $request->user()->id && $request->user()->role !== 'admin') {
+            return response()->json([
+                'message' => 'Nav piekļuves šim ierakstam',
+            ], 403);
+        }
+
+        $clothing->delete();
+
+        return response()->json([
+            'message' => 'Apģērbs izdzēsts',
+        ]);
+    }
+}
