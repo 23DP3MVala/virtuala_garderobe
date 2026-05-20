@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import HomeView from '../views/HomeView.vue'
 import WardrobeView from '../views/WardrobeView.vue'
+import AdminView from '../views/AdminView.vue'
 
 const routes = [
   {
@@ -13,7 +14,12 @@ const routes = [
     path: '/wardrobe',
     name: 'wardrobe',
     component: WardrobeView
-  }
+  },
+  {
+    path: '/admin',
+    name: 'admin',
+    component: AdminView
+}
 ]
 
 const router = createRouter({

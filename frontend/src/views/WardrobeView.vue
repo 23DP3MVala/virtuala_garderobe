@@ -1,7 +1,14 @@
 <script setup>
 import { useRouter } from 'vue-router'
+import { computed } from 'vue'
 
 const router = useRouter()
+
+const user = JSON.parse(localStorage.getItem('user') || 'null')
+
+const userName = computed(() => {
+  return user?.name || 'Lietotāj'
+})
 
 const logout = () => {
   localStorage.removeItem('token')
@@ -24,7 +31,7 @@ const logout = () => {
 
     <main class="content">
       <section class="welcome-card">
-        <h2>Sveicināts garderobes sistēmā!</h2>
+        <h2>{{ userName }}, sveicināts garderobē!</h2>
         <p>
           Šeit vēlāk varēsi pievienot apģērbus, sakārtot tos pēc kategorijām
           un veidot apģērbu kombinācijas.

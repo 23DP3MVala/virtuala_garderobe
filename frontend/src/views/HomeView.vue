@@ -36,7 +36,8 @@ const login = async () => {
     const response = await fetch('http://localhost:8000/api/login', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
       },
       body: JSON.stringify({
         email: loginEmail.value,
@@ -45,6 +46,8 @@ const login = async () => {
     })
 
     const data = await response.json()
+    console.log('LOGIN DATA:', data)
+    console.log('USER DATA:', data.user)
 
     if (!response.ok) {
       message.value = data.message || 'Neizdevās pieslēgties'
@@ -52,8 +55,16 @@ const login = async () => {
     }
 
     localStorage.setItem('token', data.token)
+    localStorage.setItem('user', JSON.stringify(data.user))
+    console.log('LOCAL STORAGE USER:', localStorage.getItem('user'))
+
     message.value = 'Veiksmīgi pieslēdzies!'
-    router.push('/wardrobe')
+
+    if (data.user.role === 'admin') {
+        router.push('/admin')
+    } else {
+      router.push('/wardrobe')
+    }
 
   } catch (error) {
     message.value = 'Neizdevās savienoties ar serveri'
@@ -65,7 +76,8 @@ const register = async () => {
     const response = await fetch('http://localhost:8000/api/register', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
       },
       body: JSON.stringify({
         name: registerName.value,
@@ -79,16 +91,7 @@ const register = async () => {
     if (!response.ok) {
       message.value = data.message || 'Neizdevās izveidot kontu'
       return
-    }
-
-    localStorage.setItem('token', data.token)
-    localStorage.setItem('user', JSON.stringify(data.user))
-    
-    if (data.user.role === 'admin') {
-        router.push('/admin')
-    } else {
-      router.push('/wardrobe')
-    }
+    }    
 
   } catch (error) {
     message.value = 'Neizdevās savienoties ar serveri'
