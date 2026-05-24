@@ -35,6 +35,17 @@ const outfits = ref([])
 const outfitName = ref('')
 const selectedClothingIds = ref([])
 
+const filterCategory = ref('')
+const filterColor = ref('')
+const filterMaterial = ref('')
+const filterBrand = ref('')
+const filterSeason = ref('')
+const showFilters = ref(false)
+
+const toggleFilters = () => {
+  showFilters.value = !showFilters.value
+}
+
 const token = localStorage.getItem('token')
 
 const handleImageChange = (event) => {
@@ -176,6 +187,9 @@ onMounted(() => {
 const toggleAddForm = () => {
   showAddForm.value = !showAddForm.value
   showWardrobe.value = false
+  showFilters.value = false
+  showOutfitForm.value = false
+  showOutfits.value = false
 }
 
 const toggleWardrobe = () => {
@@ -183,7 +197,11 @@ const toggleWardrobe = () => {
 
   if (showWardrobe.value) {
     showAddForm.value = false
+    showOutfitForm.value = false
+    showOutfits.value = false
     fetchClothes()
+  } else {
+    showFilters.value = false
   }
 }
 
@@ -310,6 +328,52 @@ const deleteOutfit = async (id) => {
     message.value = 'Neizdevās savienoties ar serveri'
   }
 }
+
+const filteredClothes = computed(() => {
+  return clothes.value.filter((item) => {
+    const matchesCategory =
+      !filterCategory.value || item.category === filterCategory.value
+
+    const matchesColor =
+      !filterColor.value ||
+      (
+        Array.isArray(item.colors) &&
+        item.colors.some((color) =>
+          color.toLowerCase().includes(filterColor.value.toLowerCase())
+        )
+      )
+
+    const matchesMaterial =
+      !filterMaterial.value ||
+      (item.material &&
+        item.material.toLowerCase().includes(filterMaterial.value.toLowerCase()))
+
+    const matchesBrand =
+      !filterBrand.value ||
+      (item.brand &&
+        item.brand.toLowerCase().includes(filterBrand.value.toLowerCase()))
+
+    const matchesSeason =
+      !filterSeason.value || item.season === filterSeason.value
+
+    return (
+      matchesCategory &&
+      matchesColor &&
+      matchesMaterial &&
+      matchesBrand &&
+      matchesSeason
+    )
+  })
+})
+
+const clearFilters = () => {
+  filterCategory.value = ''
+  filterColor.value = ''
+  filterMaterial.value = ''
+  filterBrand.value = ''
+  filterSeason.value = ''
+}
+
 </script>
 
 <template>
@@ -473,11 +537,79 @@ const deleteOutfit = async (id) => {
         <p v-if="message" class="message">
           {{ message }}
         </p>
-      </section>      
+      </section> 
+
+      <button
+        v-if="showWardrobe"
+        class="filter-toggle-btn"
+        @click="toggleFilters"
+      >
+        {{ showFilters ? 'Paslēpt filtrus' : 'Filtrēt apģērbu' }}
+      </button>     
+
+      <section v-if="showWardrobe && showFilters" class="filter-card">
+        <div class="filters-grid">
+          <label>
+            Kategorija
+            <select v-model="filterCategory">
+              <option value="">Visas kategorijas</option>
+              <option value="Krekls">Krekls</option>
+              <option value="Bikses">Bikses</option>
+              <option value="Kleita">Kleita</option>
+              <option value="Jaka">Jaka</option>
+              <option value="Apavi">Apavi</option>
+              <option value="Aksesuārs">Aksesuārs</option>
+            </select>
+          </label>
+
+          <label>
+            Krāsa
+            <input
+              v-model="filterColor"
+              type="text"
+              placeholder="Piemēram: melns"
+            />
+          </label>
+
+          <label>
+            Materiāls
+            <input
+              v-model="filterMaterial"
+              type="text"
+              placeholder="Piemēram: kokvilna"
+            />
+          </label>
+
+          <label>
+            Zīmols
+            <input
+              v-model="filterBrand"
+              type="text"
+              placeholder="Piemēram: Zara"
+            />
+          </label>
+
+          <label>
+            Gadalaiks
+            <select v-model="filterSeason">
+              <option value="">Visi gadalaiki</option>
+              <option value="Pavasaris">Pavasaris</option>
+              <option value="Vasara">Vasara</option>
+              <option value="Rudens">Rudens</option>
+              <option value="Ziema">Ziema</option>
+              <option value="Visi gadalaiki">Visi gadalaiki</option>
+            </select>
+          </label>
+        </div>
+
+        <button class="clear-btn" @click="clearFilters">
+          Notīrīt filtrus
+        </button>
+      </section>
 
       <section v-if="showWardrobe" class="clothes-grid">
         <div
-          v-for="item in clothes"
+          v-for="item in filteredClothes"
           :key="item.id"
           class="clothing-card"
         >
@@ -522,6 +654,10 @@ const deleteOutfit = async (id) => {
 
       <p v-if="showWardrobe && clothes.length === 0" class="empty-message">
         Garderobē vēl nav pievienots neviens apģērbs.
+      </p>
+
+      <p v-if="showWardrobe && clothes.length > 0 && filteredClothes.length === 0" class="empty-message">
+        Netika atrasts neviens apģērbs pēc izvēlētajiem filtriem.
       </p>
 
       <section v-if="showOutfits" class="outfits-grid">
@@ -839,6 +975,68 @@ const deleteOutfit = async (id) => {
 
 .outfit-card li {
   margin-bottom: 6px;
+}
+
+.filter-card {
+  background: white;
+  padding: 24px;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  margin: 25px 0;
+}
+
+.filter-card h2 {
+  margin-top: 0;
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.filters-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: bold;
+}
+
+.filters-grid input,
+.filters-grid select {
+  padding: 11px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+}
+
+.clear-btn {
+  margin-top: 18px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 10px;
+  background: #eaeaea;
+  color: #222;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.clear-btn:hover {
+  opacity: 0.85;
+}
+
+.filter-toggle-btn {
+  margin: 20px 0 0;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #eaeaea;
+  color: #222;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.filter-toggle-btn:hover {
+  opacity: 0.85;
 }
 
 @media (max-width: 700px) {
