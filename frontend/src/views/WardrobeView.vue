@@ -49,6 +49,7 @@ const calendarEntries = ref([])
 const selectedCalendarDate = ref('')
 const showCalendarDayModal = ref(false)
 const selectedCalendarClothingIds = ref([])
+const showOutfitPicker = ref(false)
 
 const toggleFilters = () => {
   showFilters.value = !showFilters.value
@@ -539,6 +540,8 @@ const closeCalendarDayModal = () => {
   showCalendarDayModal.value = false
   selectedCalendarDate.value = ''
   selectedCalendarClothingIds.value = []
+  showOutfitPicker.value = false
+  message.value = ''
 }
 
 const saveCalendarDay = async () => {
@@ -597,6 +600,27 @@ const formatCalendarDate = (dateString) => {
     day: '2-digit',
     month: '2-digit'
   })
+}
+
+const toggleOutfitPicker = () => {
+  showOutfitPicker.value = !showOutfitPicker.value
+
+  if (showOutfitPicker.value && outfits.value.length === 0) {
+    fetchOutfits()
+  }
+}
+
+const addOutfitToCalendarDay = (outfit) => {
+  const outfitClothingIds = outfit.clothes.map((item) => item.id)
+
+  const combinedIds = [
+    ...selectedCalendarClothingIds.value,
+    ...outfitClothingIds
+  ]
+
+  selectedCalendarClothingIds.value = [...new Set(combinedIds)]
+
+  message.value = `Tērps "${outfit.name}" pievienots dienai`
 }
 </script>
 
@@ -943,15 +967,12 @@ const formatCalendarDate = (dateString) => {
           {{ date.day }}
         </span>
 
-        <span class="plus">
+        <span v-if="!date.entry || date.entry.clothes.length === 0" class="plus">
           +
         </span>
 
-        <span
-          v-if="date.entry && date.entry.clothes.length > 0"
-          class="calendar-count"
-        >
-          {{ date.entry.clothes.length }} apģ.
+        <span v-else class="calendar-count">
+          {{ date.entry.clothes.length }}
         </span>
       </div>
     </div>
@@ -968,6 +989,30 @@ const formatCalendarDate = (dateString) => {
         </button>
 
         <h2>Apģērbi {{ formatCalendarDate(selectedCalendarDate) }}</h2>
+
+        <button class="outfit-picker-btn" @click="toggleOutfitPicker">
+          {{ showOutfitPicker ? 'Paslēpt tērpus' : 'Pievienot tērpu' }}
+        </button>
+        <div v-if="showOutfitPicker" class="outfit-picker">
+          <p v-if="outfits.length === 0" class="empty-message">
+            Vēl nav izveidots neviens tērps.
+          </p>
+
+          <div
+            v-for="outfit in outfits"
+            :key="outfit.id"
+            class="outfit-picker-card"
+          >
+            <div>
+              <strong>{{ outfit.name }}</strong>
+              <p>{{ outfit.clothes.length }} apģērbi</p>
+            </div>
+
+            <button @click="addOutfitToCalendarDay(outfit)">
+              Pievienot
+            </button>
+          </div>
+        </div>
 
         <p v-if="clothes.length === 0" class="empty-message">
           Vispirms pievieno apģērbus garderobei.
@@ -1217,7 +1262,7 @@ const formatCalendarDate = (dateString) => {
 
 .message {
   color: #444;
-  margin: 0;
+  margin-top: 10px;
 }
 
 .empty-message {
@@ -1379,6 +1424,7 @@ const formatCalendarDate = (dateString) => {
   color: #000;
   background: #fff;
   cursor: pointer;
+  overflow: hidden;
 }
 
 .day-number {
@@ -1438,16 +1484,24 @@ const formatCalendarDate = (dateString) => {
 .calendar-count {
   position: absolute;
   bottom: 10px;
-  left: 12px;
-  font-size: 13px;
-  color: #555;
-  background: #f1f1f1;
-  padding: 4px 7px;
-  border-radius: 999px;
+  left: 10px;
+  font-size: 14px;
+  color: white;
+  background: #222;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  font-weight: bold;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  line-height: 1;
 }
 
 .calendar-day.future .calendar-count {
-  color: #999;
+  color: white;
+  background: #aaa;
 }
 
 .calendar-modal {
@@ -1496,6 +1550,59 @@ const formatCalendarDate = (dateString) => {
   border: none;
   font-size: 28px;
   cursor: pointer;
+}
+
+.outfit-picker-btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #eaeaea;
+  color: #222;
+  font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+
+.outfit-picker-btn:hover {
+  opacity: 0.85;
+}
+
+.outfit-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.outfit-picker-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #f4f4f4;
+  border-radius: 12px;
+}
+
+.outfit-picker-card p {
+  margin: 4px 0 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.outfit-picker-card button {
+  padding: 9px 13px;
+  border: none;
+  border-radius: 9px;
+  background: #222;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.outfit-picker-card button:hover {
+  opacity: 0.85;
 }
 
 @media (max-width: 700px) {
