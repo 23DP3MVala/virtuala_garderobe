@@ -9,6 +9,7 @@ class CalendarEntry extends Model
     protected $fillable = [
         'user_id',
         'date',
+        'comment',
     ];
     public function clothes()
     {

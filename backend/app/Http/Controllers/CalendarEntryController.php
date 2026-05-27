@@ -37,6 +37,7 @@ class CalendarEntryController extends Controller
         $validated = $request->validate(
             [
                 'date' => ['required', 'date'],
+                'comment' => ['nullable', 'string', 'max:1000'],
                 'clothing_ids' => ['required', 'array', 'min:1'],
                 'clothing_ids.*' => ['required', 'integer', 'exists:clothing,id'],
             ],
@@ -67,6 +68,7 @@ class CalendarEntryController extends Controller
             [
                 'user_id' => $request->user()->id,
                 'date' => $validated['date'],
+                'comment' => $validated['comment'] ?? null,
             ]
         );
 

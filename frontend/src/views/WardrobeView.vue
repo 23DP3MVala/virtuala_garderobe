@@ -50,8 +50,13 @@ const selectedCalendarDate = ref('')
 const showCalendarDayModal = ref(false)
 const selectedCalendarClothingIds = ref([])
 const showOutfitPicker = ref(false)
+const calendarComment = ref('')
 
 const showStatistics = ref(false)
+
+const clearMessage = () => {
+  message.value = ''
+}
 
 const toggleFilters = () => {
   showFilters.value = !showFilters.value
@@ -155,7 +160,7 @@ const addClothing = async () => {
     image.value = null
     showAddForm.value = false
 
-    message.value = 'Apģērbs veiksmīgi pievienots'
+    message.value = ''
   } catch (error) {
     message.value = 'Neizdevās savienoties ar serveri'
   }
@@ -192,6 +197,7 @@ const deleteClothing = async (id) => {
 }
 
 const toggleAddForm = () => {
+  clearMessage()
   showAddForm.value = !showAddForm.value
   message.value = ''
   showWardrobe.value = false
@@ -464,6 +470,7 @@ const calendarDays = computed(() => {
 })
 
 const toggleCalendar = () => {
+  clearMessage()
   showCalendar.value = !showCalendar.value
 
   showAddForm.value = false
@@ -528,14 +535,17 @@ const nextMonth = () => {
 }
 
 const openCalendarDay = (date) => {
+  clearMessage()
   selectedCalendarDate.value = date.dateString
 
   const existingEntry = date.entry
 
   if (existingEntry) {
     selectedCalendarClothingIds.value = existingEntry.clothes.map((item) => item.id)
+    calendarComment.value = existingEntry.comment || ''
   } else {
     selectedCalendarClothingIds.value = []
+    calendarComment.value = ''
   }
 
   showCalendarDayModal.value = true
@@ -550,6 +560,7 @@ const closeCalendarDayModal = () => {
   selectedCalendarDate.value = ''
   selectedCalendarClothingIds.value = []
   showOutfitPicker.value = false
+  calendarComment.value = ''
   message.value = ''
 }
 
@@ -567,6 +578,7 @@ const saveCalendarDay = async () => {
       body: JSON.stringify({
         date: selectedCalendarDate.value,
         clothing_ids: selectedCalendarClothingIds.value,
+        comment: calendarComment.value,
       }),
     })
 
@@ -680,7 +692,7 @@ const toggleStatistics = () => {
     <header class="header">
       <div>
         <h1>Mana virtuālā garderobe</h1>
-        <p>Pārvaldi savus apģērbus, veido komplektus un plāno ikdienas izskatu.</p>
+        <p>Pārvaldi savus apģērbus, veido tērpus un plāno ikdienas izskatu.</p>
       </div>
 
       <button class="logout-btn" @click="logout">
@@ -705,7 +717,7 @@ const toggleStatistics = () => {
 
         <div class="stat-card">
           <h3>{{outfitCount}}</h3>
-          <p>Komplekti</p>
+          <p>Tērpi</p>
         </div>
 
         <div class="stat-card">
@@ -896,7 +908,7 @@ const toggleStatistics = () => {
           <label>
             Gadalaiks
             <select v-model="filterSeason">
-              <option value="">Visi gadalaiki</option>
+              <option value="">Visi</option>
               <option value="Pavasaris">Pavasaris</option>
               <option value="Vasara">Vasara</option>
               <option value="Rudens">Rudens</option>
@@ -1028,6 +1040,12 @@ const toggleStatistics = () => {
         <span v-else class="calendar-count">
           {{ date.entry.clothes.length }}
         </span>
+        <span
+          v-if="date.entry && date.entry.comment"
+          class="comment-indicator"
+        >
+          ✎
+        </span>
       </div>
     </div>
     </section>
@@ -1093,6 +1111,15 @@ const toggleStatistics = () => {
             </span>
           </label>
         </div>
+
+        <label class="comment-label">
+          Komentārs
+          <textarea
+            v-model="calendarComment"
+            placeholder="Pievieno komentāru šai dienai..."
+            rows="4"
+          ></textarea>
+        </label>
 
         <button class="save-btn" @click="saveCalendarDay">
           Saglabāt dienu
@@ -1524,7 +1551,7 @@ const toggleStatistics = () => {
   color: #000;
 }
 
-.calendar-day.future {
+.calendar-day.future .comment-indicator {
   color: #aaa;
 }
 
@@ -1681,6 +1708,32 @@ const toggleStatistics = () => {
 
 .outfit-picker-card button:hover {
   opacity: 0.85;
+}
+
+.comment-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: bold;
+  margin-top: 14px;
+}
+
+.comment-label textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.comment-indicator {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  font-size: 16px;
+  color: #222;
 }
 
 .statistics-card {
