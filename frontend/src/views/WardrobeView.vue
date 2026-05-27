@@ -586,6 +586,18 @@ const saveCalendarDay = async () => {
     message.value = 'Neizdevās savienoties ar serveri'
   }
 }
+const formatCalendarDate = (dateString) => {
+  if (!dateString) {
+    return ''
+  }
+
+  const date = new Date(dateString)
+
+  return date.toLocaleDateString('lv-LV', {
+    day: '2-digit',
+    month: '2-digit'
+  })
+}
 </script>
 
 <template>
@@ -955,7 +967,7 @@ const saveCalendarDay = async () => {
           ×
         </button>
 
-        <h2>Apģērbi datumam {{ selectedCalendarDate }}</h2>
+        <h2>Apģērbi {{ formatCalendarDate(selectedCalendarDate) }}</h2>
 
         <p v-if="clothes.length === 0" class="empty-message">
           Vispirms pievieno apģērbus garderobei.
@@ -984,7 +996,7 @@ const saveCalendarDay = async () => {
         </div>
 
         <button class="save-btn" @click="saveCalendarDay">
-          Saglabāt dienai
+          Saglabāt dienu
         </button>
 
         <p v-if="message" class="message">
@@ -1442,10 +1454,19 @@ const saveCalendarDay = async () => {
   position: relative;
   width: 100%;
   max-width: 480px;
+  max-height: 85vh;
   background: white;
   padding: 30px;
   border-radius: 18px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  overflow-y: auto;
+  z-index: 1001;
+}
+
+.calendar-modal h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  text-align: center;
 }
 
 .calendar-clothing-list {
@@ -1455,6 +1476,26 @@ const saveCalendarDay = async () => {
   margin: 18px 0;
   max-height: 360px;
   overflow-y: auto;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.close-btn {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
 }
 
 @media (max-width: 700px) {
