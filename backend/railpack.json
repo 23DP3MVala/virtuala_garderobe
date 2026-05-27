@@ -1,6 +1,9 @@
 {
   "packages": {
-    "php": "8.4",
-    "apt": ["bison", "re2c"]
-  }
+    "php": "8.4"
+  },
+  "buildAptPackages": [
+    "bison",
+    "re2c"
+  ]
 }
