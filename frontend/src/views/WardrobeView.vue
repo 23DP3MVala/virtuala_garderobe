@@ -51,6 +51,8 @@ const showCalendarDayModal = ref(false)
 const selectedCalendarClothingIds = ref([])
 const showOutfitPicker = ref(false)
 
+const showStatistics = ref(false)
+
 const toggleFilters = () => {
   showFilters.value = !showFilters.value
 }
@@ -196,15 +198,19 @@ const toggleAddForm = () => {
   showFilters.value = false
   showOutfitForm.value = false
   showOutfits.value = false
+  showStatistics.value = false
 }
 
 const toggleWardrobe = () => {
   showWardrobe.value = !showWardrobe.value
 
+  showAddForm.value = false
+  showOutfitForm.value = false
+  showOutfits.value = false
+  showCalendar.value = false
+  showStatistics.value = false
+
   if (showWardrobe.value) {
-    showAddForm.value = false
-    showOutfitForm.value = false
-    showOutfits.value = false
     fetchClothes()
   } else {
     showFilters.value = false
@@ -224,6 +230,7 @@ const toggleOutfitForm = () => {
   showAddForm.value = false
   showWardrobe.value = false
   showOutfits.value = false
+  showStatistics.value = false
 
   if (showOutfitForm.value) {
     fetchClothes()
@@ -299,6 +306,7 @@ const toggleOutfits = () => {
   showAddForm.value = false
   showWardrobe.value = false
   showOutfitForm.value = false
+  showStatistics.value = false
 
   if (showOutfits.value) {
     fetchOutfits()
@@ -463,6 +471,7 @@ const toggleCalendar = () => {
   showFilters.value = false
   showOutfitForm.value = false
   showOutfits.value = false
+  showStatistics.value = false
 
   if (showCalendar.value) {
     fetchClothes()
@@ -622,6 +631,48 @@ const addOutfitToCalendarDay = (outfit) => {
 
   message.value = `Tērps "${outfit.name}" pievienots dienai`
 }
+
+// statistika
+
+const usedClothingIds = computed(() => {
+  const ids = []
+
+  calendarEntries.value.forEach((entry) => {
+    entry.clothes.forEach((item) => {
+      ids.push(item.id)
+    })
+  })
+
+  return [...new Set(ids)]
+})
+
+const usedClothingCount = computed(() => {
+  return usedClothingIds.value.length
+})
+
+const wardrobeUsagePercent = computed(() => {
+  if (clothes.value.length === 0) {
+    return 0
+  }
+
+  return Math.round((usedClothingCount.value / clothes.value.length) * 100)
+})
+
+const toggleStatistics = () => {
+  showStatistics.value = !showStatistics.value
+
+  showAddForm.value = false
+  showWardrobe.value = false
+  showFilters.value = false
+  showOutfitForm.value = false
+  showOutfits.value = false
+  showCalendar.value = false
+
+  if (showStatistics.value) {
+    fetchClothes()
+    fetchCalendarEntries()
+  }
+}
 </script>
 
 <template>
@@ -678,6 +729,9 @@ const addOutfitToCalendarDay = (outfit) => {
         </button>
         <button class="action-btn" @click="toggleCalendar">
           {{ showCalendar ? 'Paslēpt kalendāru' : 'Kalendārs' }}
+        </button>
+        <button class="action-btn" @click="toggleStatistics">
+          {{ showStatistics ? 'Paslēpt statistiku' : 'Statistika' }}
         </button>
         </section>
       <section v-if="showAddForm" class="add-card">
@@ -1049,6 +1103,30 @@ const addOutfitToCalendarDay = (outfit) => {
         </p>
       </div>
     </div>
+    <section v-if="showStatistics" class="statistics-card">
+      <h2>Garderobes statistika</h2>
+
+      <p class="statistics-main">
+        Tu lieto {{ wardrobeUsagePercent }}% no savas garderobes.
+      </p>
+
+      <div class="statistics-grid">
+        <div class="statistics-box">
+          <h3>{{ clothes.length }}</h3>
+          <p>Apģērbi kopā</p>
+        </div>
+
+        <div class="statistics-box">
+          <h3>{{ usedClothingCount }}</h3>
+          <p>Lietoti apģērbi</p>
+        </div>
+
+        <div class="statistics-box">
+          <h3>{{ clothes.length - usedClothingCount }}</h3>
+          <p>Nelietoti apģērbi</p>
+        </div>
+      </div>
+    </section>
     </main>
   </div>
 </template>
@@ -1605,6 +1683,50 @@ const addOutfitToCalendarDay = (outfit) => {
   opacity: 0.85;
 }
 
+.statistics-card {
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  margin-top: 25px;
+}
+
+.statistics-card h2 {
+  margin-top: 0;
+  text-align: center;
+}
+
+.statistics-main {
+  font-size: 24px;
+  font-weight: bold;
+  text-align: center;
+  color: #222;
+  margin: 25px 0;
+}
+
+.statistics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.statistics-box {
+  background: #f4f4f4;
+  padding: 22px;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.statistics-box h3 {
+  margin: 0;
+  font-size: 34px;
+}
+
+.statistics-box p {
+  margin: 8px 0 0;
+  color: #666;
+}
+
 @media (max-width: 700px) {
   .header {
     padding: 24px;
@@ -1620,6 +1742,9 @@ const addOutfitToCalendarDay = (outfit) => {
   }
   .calendar-day {
     min-height: 90px;
+  }
+  .statistics-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>
