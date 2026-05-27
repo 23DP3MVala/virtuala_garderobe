@@ -17,6 +17,14 @@ class AuthController extends Controller
             'name' => ['required','string','max:255'],
             'email' => ['required','email','unique:users,email'],
             'password' => ['required','string','min:6'],
+        ],
+        [
+            'name.required' => 'Vārds ir obligāts.',
+            'email.required' => 'E-pasta adrese ir obligāta.',
+            'email.email' => 'Nederīga e-pasta adrese.',
+            'email.unique' => 'Šī e-pasta adrese jau ir reģistrēta.',
+            'password.required' => 'Parole ir obligāta.',
+            'password.min' => 'Parolei jābūt vismaz 6 simbolus garai.',
         ]);
         $user=User::create([
             'name'=>$validated['name'],
