@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import homeImage from '../assets/garderobe.jpg'
 
 const activeModal = ref(null)
 const router = useRouter()
@@ -101,20 +102,31 @@ const register = async () => {
 
 <template>
   <div class="home-page">
-    <div class="main-card">
-      <h1>Virtuālā garderobe</h1>
-      <p>Izveido savu digitālo garderobi un pārvaldi apģērbu vienuviet.</p>
+    <section class="content-side">
+      <div class="main-card">
+        <h2>Sāc lietot savu garderobi</h2>
+        <p>Izveido kontu vai pieslēdzies, lai pārvaldītu savus apģērbus.</p>
 
-      <div class="buttons">
-        <button class="btn primary" @click="openModal('register')">
-          Izveidot kontu
-        </button>
+        <div class="buttons">
+          <button class="btn primary" @click="openModal('register')">
+            Izveidot kontu
+          </button>
 
-        <button class="btn secondary" @click="openModal('login')">
-          Pieslēgties
-        </button>
+          <button class="btn secondary" @click="openModal('login')">
+            Pieslēgties
+          </button>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <section class="image-side">
+      <img :src="homeImage" alt="Stitch Style"/>
+      <div class="image-overlay"></div>
+      <div class="image-text">
+        <h1>Stitch Style</h1>
+        <p>Aizmirsti par ilgu domāšanu pie skapja! Saglabā savus apģērbus digitāli, veido tērpu kombinācijas un plāno, ko vilksi katru dienu. Virtuālā garderobe palīdz ātri atrast piemērotāko apģērbu un gudrāk izmantot to, kas jau ir tavā skapī. </p>
+      </div>
+    </section>
 
     <div v-if="activeModal" class="modal-overlay" @click.self="closeModal">
       <div class="modal">
@@ -180,15 +192,71 @@ const register = async () => {
 
 <style scoped>
 .home-page {
-  min-height: 100vh;
+  height: 100vh;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 55% 45%;
+  background: #a8c0cc;
+  overflow: hidden;
+}
+
+.content-side {
+  height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 40px;
+}
+
+.image-side {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.image-side img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.image-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.60);
+}
+
+.image-text {
+  position: absolute;
+  color: white;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 40px;
+}
+
+.image-text h1 {
+  margin: 0 0 16px;
+  font-size: 46px;
+  line-height: 1.1;
+}
+
+.image-text p {
+  margin: 0;
+  max-width: 500px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .main-card {
   width: 100%;
-  max-width: 430px;
+  max-width: 420px;
   padding: 35px;
   background: white;
   border-radius: 18px;
@@ -196,12 +264,12 @@ const register = async () => {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
-h1 {
-  margin-bottom: 12px;
-  font-size: 32px;
+.main-card h2 {
+  margin: 0 0 12px;
+  font-size: 30px;
 }
 
-p {
+.main-card p {
   color: #666;
   margin-bottom: 28px;
 }
@@ -212,8 +280,7 @@ p {
   gap: 14px;
 }
 
-.btn,
-.submit-btn {
+.btn {
   padding: 13px;
   border: none;
   border-radius: 10px;
@@ -221,8 +288,7 @@ p {
   cursor: pointer;
 }
 
-.primary,
-.submit-btn {
+.primary {
   background: #222;
   color: white;
 }
@@ -238,7 +304,6 @@ p {
   opacity: 0.85;
 }
 
-/* Popup background */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -249,9 +314,9 @@ p {
   display: flex;
   justify-content: center;
   align-items: center;
+  z-index: 1000;
 }
 
-/* Popup box */
 .modal {
   position: relative;
   width: 100%;
@@ -260,6 +325,7 @@ p {
   padding: 30px;
   border-radius: 18px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  z-index: 1001;
 }
 
 .modal h2 {
@@ -278,7 +344,13 @@ p {
 
 .submit-btn {
   width: 100%;
-  margin-top: 5px;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background: #222;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
 }
 
 .close-btn {
@@ -296,5 +368,32 @@ p {
   margin-bottom: 0;
   text-align: center;
   color: #444;
+}
+
+@media (max-width: 800px) {
+  .home-page {
+    height: auto;
+    min-height: 100vh;
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+
+  .image-side {
+    order: -1;
+    height: 45vh;
+  }
+
+  .content-side {
+    height: auto;
+    min-height: 55vh;
+  }
+
+  .image-text h1 {
+    font-size: 34px;
+  }
+
+  .image-text p {
+    font-size: 16px;
+  }
 }
 </style>
