@@ -5,6 +5,15 @@
   "buildAptPackages": [
     "bison",
     "re2c",
-    "libcurl4-openssl-dev"
+    "libcurl4-openssl-dev",
+    "libgd-dev",
+    "libicu-dev",
+    "libpq-dev",
+    "libzip-dev",
+    "libxml2-dev",
+    "libsqlite3-dev",
+    "zlib1g-dev",
+    "libssl-dev",
+    "libreadline-dev"
   ]
 }
