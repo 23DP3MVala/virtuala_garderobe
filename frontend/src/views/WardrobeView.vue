@@ -42,6 +42,14 @@ const filterBrand = ref('')
 const filterSeason = ref('')
 const showFilters = ref(false)
 
+const showCalendar = ref(false)
+const selectedYear = ref(new Date().getFullYear())
+const selectedMonth = ref(new Date().getMonth())
+const calendarEntries = ref([])
+const selectedCalendarDate = ref('')
+const showCalendarDayModal = ref(false)
+const selectedCalendarClothingIds = ref([])
+
 const toggleFilters = () => {
   showFilters.value = !showFilters.value
 }
@@ -392,6 +400,192 @@ const categoryCount = computed(() => {
   return new Set(categories).size
 })
 
+// kalendāra funkcijas
+
+const today = new Date()
+
+const monthNames = [
+  'Janvāris',
+  'Februāris',
+  'Marts',
+  'Aprīlis',
+  'Maijs',
+  'Jūnijs',
+  'Jūlijs',
+  'Augusts',
+  'Septembris',
+  'Oktobris',
+  'Novembris',
+  'Decembris'
+]
+
+const calendarTitle = computed(() => {
+  return `${monthNames[selectedMonth.value]} ${selectedYear.value}`
+})
+
+const calendarDays = computed(() => {
+  const days = []
+  const todayDate = new Date()
+  todayDate.setHours(0, 0, 0, 0)
+
+  const daysInMonth = new Date(
+    selectedYear.value,
+    selectedMonth.value + 1,
+    0
+  ).getDate()
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(selectedYear.value, selectedMonth.value, day)
+    const dateString = `${selectedYear.value}-${String(selectedMonth.value + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+
+    const isFuture = date.setHours(0, 0, 0, 0) > todayDate.getTime()
+
+    const entry = calendarEntries.value.find((entry) => {
+      return entry.date?.slice(0, 10) === dateString
+    })
+
+    days.push({
+      day,
+      dateString,
+      isFuture,
+      entry,
+    })
+  }
+  return days
+})
+
+const toggleCalendar = () => {
+  showCalendar.value = !showCalendar.value
+
+  showAddForm.value = false
+  showWardrobe.value = false
+  showFilters.value = false
+  showOutfitForm.value = false
+  showOutfits.value = false
+
+  if (showCalendar.value) {
+    fetchClothes()
+    fetchCalendarEntries()
+  }
+}
+
+const fetchCalendarEntries = async () => {
+  try {
+    const response = await fetch(
+      `http://localhost:8000/api/calendar-entries?year=${selectedYear.value}&month=${selectedMonth.value + 1}`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/json',
+        },
+      }
+    )
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      message.value = data.message || 'Neizdevās ielādēt kalendāru'
+      return
+    }
+
+    calendarEntries.value = data.entries
+  } catch (error) {
+    message.value = 'Neizdevās savienoties ar serveri'
+  }
+}
+
+const previousMonth = () => {
+  if (selectedMonth.value === 0) {
+    selectedMonth.value = 11
+    selectedYear.value--
+  } else {
+    selectedMonth.value--
+  }
+
+  fetchCalendarEntries()
+}
+
+const nextMonth = () => {
+  if (selectedMonth.value === 11) {
+    selectedMonth.value = 0
+    selectedYear.value++
+  } else {
+    selectedMonth.value++
+  }
+
+  fetchCalendarEntries()
+}
+
+const openCalendarDay = (date) => {
+  selectedCalendarDate.value = date.dateString
+
+  const existingEntry = date.entry
+
+  if (existingEntry) {
+    selectedCalendarClothingIds.value = existingEntry.clothes.map((item) => item.id)
+  } else {
+    selectedCalendarClothingIds.value = []
+  }
+
+  showCalendarDayModal.value = true
+
+  if (clothes.value.length === 0) {
+    fetchClothes()
+  }
+}
+
+const closeCalendarDayModal = () => {
+  showCalendarDayModal.value = false
+  selectedCalendarDate.value = ''
+  selectedCalendarClothingIds.value = []
+}
+
+const saveCalendarDay = async () => {
+  message.value = ''
+
+  try {
+    const response = await fetch('http://localhost:8000/api/calendar-entries', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        date: selectedCalendarDate.value,
+        clothing_ids: selectedCalendarClothingIds.value,
+      }),
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      if (data.errors) {
+        message.value = Object.values(data.errors).flat().join(' ')
+      } else {
+        message.value = data.message || 'Neizdevās saglabāt dienas tērpu'
+      }
+
+      return
+    }
+
+    const existingIndex = calendarEntries.value.findIndex((entry) => {
+      return entry.date?.slice(0, 10) === data.entry.date.slice(0, 10)
+    })
+
+    if (existingIndex >= 0) {
+      calendarEntries.value[existingIndex] = data.entry
+    } else {
+      calendarEntries.value.push(data.entry)
+    }
+
+    closeCalendarDayModal()
+    message.value = 'Dienas tērps saglabāts'
+  } catch (error) {
+    message.value = 'Neizdevās savienoties ar serveri'
+  }
+}
 </script>
 
 <template>
@@ -446,7 +640,9 @@ const categoryCount = computed(() => {
         <button class="action-btn" @click="toggleOutfitForm">
           Izveidot tērpu
         </button>
- 
+        <button class="action-btn" @click="toggleCalendar">
+          {{ showCalendar ? 'Paslēpt kalendāru' : 'Kalendārs' }}
+        </button>
         </section>
       <section v-if="showAddForm" class="add-card">
         <h2>Pievienot apģērbu</h2>
@@ -709,6 +905,93 @@ const categoryCount = computed(() => {
     <p v-if="showOutfits && outfits.length === 0" class="empty-message">
       Vēl nav izveidots neviens tērps.
     </p>
+
+    <section v-if="showCalendar" class="calendar-card">
+    <div class="calendar-header">
+      <button class="month-btn" @click="previousMonth">
+        ‹
+      </button>
+
+      <h2>{{ calendarTitle }}</h2>
+
+      <button class="month-btn" @click="nextMonth">
+        ›
+      </button>
+    </div>
+
+    <div class="calendar-grid">
+      <div
+        v-for="date in calendarDays"
+        :key="date.dateString"
+        class="calendar-day"
+        :class="{ future: date.isFuture }"
+        @click="openCalendarDay(date)"
+      >
+        <span class="day-number">
+          {{ date.day }}
+        </span>
+
+        <span class="plus">
+          +
+        </span>
+
+        <span
+          v-if="date.entry && date.entry.clothes.length > 0"
+          class="calendar-count"
+        >
+          {{ date.entry.clothes.length }} apģ.
+        </span>
+      </div>
+    </div>
+    </section>
+
+    <div
+      v-if="showCalendarDayModal"
+      class="modal-overlay"
+      @click.self="closeCalendarDayModal"
+    >
+      <div class="calendar-modal">
+        <button class="close-btn" @click="closeCalendarDayModal">
+          ×
+        </button>
+
+        <h2>Apģērbi datumam {{ selectedCalendarDate }}</h2>
+
+        <p v-if="clothes.length === 0" class="empty-message">
+          Vispirms pievieno apģērbus garderobei.
+        </p>
+
+        <div class="calendar-clothing-list">
+          <label
+            v-for="item in clothes"
+            :key="item.id"
+            class="checkbox-card"
+          >
+            <input
+              v-model="selectedCalendarClothingIds"
+              type="checkbox"
+              :value="item.id"
+            />
+
+            <span>
+              {{ item.category }}
+              <small v-if="item.brand"> — {{ item.brand }}</small>
+              <small v-if="item.colors">
+                ({{ Array.isArray(item.colors) ? item.colors.join(', ') : item.colors }})
+              </small>
+            </span>
+          </label>
+        </div>
+
+        <button class="save-btn" @click="saveCalendarDay">
+          Saglabāt dienai
+        </button>
+
+        <p v-if="message" class="message">
+          {{ message }}
+        </p>
+      </div>
+    </div>
     </main>
   </div>
 </template>
@@ -1056,6 +1339,124 @@ const categoryCount = computed(() => {
   opacity: 0.85;
 }
 
+.calendar-card {
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  margin-top: 25px;
+}
+
+.calendar-card h2 {
+  margin-top: 0;
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 14px;
+}
+
+.calendar-day {
+  min-height: 100px;
+  border: 1px solid #dcdcdc;
+  border-radius: 14px;
+  position: relative;
+  color: #000;
+  background: #fff;
+  cursor: pointer;
+}
+
+.day-number {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  font-weight: bold;
+  color: #000;
+}
+
+.plus {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 34px;
+  font-weight: bold;
+  color: #000;
+}
+
+.calendar-day.future {
+  color: #aaa;
+}
+
+.calendar-day.future .day-number,
+.calendar-day.future .plus {
+  color: #aaa;
+}
+
+.calendar-header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.calendar-header h2 {
+  margin: 0;
+}
+
+.month-btn {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: #222;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.month-btn:hover {
+  opacity: 0.85;
+}
+
+.calendar-count {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  font-size: 13px;
+  color: #555;
+  background: #f1f1f1;
+  padding: 4px 7px;
+  border-radius: 999px;
+}
+
+.calendar-day.future .calendar-count {
+  color: #999;
+}
+
+.calendar-modal {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.calendar-clothing-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 18px 0;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
 @media (max-width: 700px) {
   .header {
     padding: 24px;
@@ -1063,9 +1464,14 @@ const categoryCount = computed(() => {
     gap: 18px;
     align-items: flex-start;
   }
-
   .stats-grid {
     grid-template-columns: 1fr;
+  }
+    .calendar-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .calendar-day {
+    min-height: 90px;
   }
 }
 </style>

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Clothing extends Model
 {
+    protected $table = 'clothing';
     protected $fillable = [
         'user_id',
         'image',
@@ -16,14 +17,16 @@ class Clothing extends Model
         'season',
         'purchase_date',
     ];
-
     protected $casts = [
         'colors' => 'array',
         'purchase_date' => 'date',
     ];
-
-        public function outfits()
+    public function outfits()
     {
         return $this->belongsToMany(Outfit::class, 'clothing_outfit');
+    }
+    public function calendarEntries()
+    {
+        return $this->belongsToMany(CalendarEntry::class, 'calendar_entry_clothing');
     }
 }

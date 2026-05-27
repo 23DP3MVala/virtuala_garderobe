@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ClothingController;
 use App\Http\Controllers\OutfitController;
+use App\Http\Controllers\CalendarEntryController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -19,7 +20,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/outfits', [OutfitController::class, 'index']);
     Route::post('/outfits', [OutfitController::class, 'store']);
     Route::delete('/outfits/{outfit}', [OutfitController::class, 'destroy']);
-
+    Route::get('/calendar-entries', [CalendarEntryController::class, 'index']);
+    Route::post('/calendar-entries', [CalendarEntryController::class, 'store']);
 });
 
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
