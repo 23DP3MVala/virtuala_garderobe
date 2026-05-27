@@ -1,6 +1,6 @@
 <script setup>
-import { useRouter } from 'vue-router'
-import { computed, ref, onMounted } from 'vue'
+import {useRouter} from 'vue-router'
+import {computed, ref, onMounted} from 'vue'
 
 const router = useRouter()
 
@@ -180,12 +180,9 @@ const deleteClothing = async (id) => {
   }
 }
 
-onMounted(() => {
-  fetchClothes()
-})
-
 const toggleAddForm = () => {
   showAddForm.value = !showAddForm.value
+  message.value = ''
   showWardrobe.value = false
   showFilters.value = false
   showOutfitForm.value = false
@@ -329,6 +326,11 @@ const deleteOutfit = async (id) => {
   }
 }
 
+onMounted(() => {
+  fetchClothes()
+  fetchOutfits()
+})
+
 const filteredClothes = computed(() => {
   return clothes.value.filter((item) => {
     const matchesCategory =
@@ -374,6 +376,22 @@ const clearFilters = () => {
   filterSeason.value = ''
 }
 
+const clothingCount = computed(() => {
+  return clothes.value.length
+})
+
+const outfitCount = computed(() => {
+  return outfits.value.length
+})
+
+const categoryCount = computed(() => {
+  const categories = clothes.value
+    .map((item) => item.category)
+    .filter((category) => category)
+
+  return new Set(categories).size
+})
+
 </script>
 
 <template>
@@ -400,33 +418,33 @@ const clearFilters = () => {
 
       <section class="stats-grid">
         <div class="stat-card">
-          <h3>0</h3>
+          <h3>{{clothingCount}}</h3>
           <p>Apģērbi</p>
         </div>
 
         <div class="stat-card">
-          <h3>0</h3>
+          <h3>{{outfitCount}}</h3>
           <p>Komplekti</p>
         </div>
 
         <div class="stat-card">
-          <h3>0</h3>
+          <h3>{{categoryCount}}</h3>
           <p>Kategorijas</p>
         </div>
       </section>
 
       <section class="actions">
-        <button class="action-btn" @click="toggleAddForm">
-          Pievienot apģērbu
-        </button>
-        <button class="action-btn" @click="toggleOutfitForm">
-          Izveidot tērpu
-        </button>
         <button class="action-btn" @click="toggleWardrobe">
           {{ showWardrobe ? 'Paslēpt garderobi' : 'Apskatīt garderobi' }}
         </button>     
+        <button class="action-btn" @click="toggleAddForm">
+          Pievienot apģērbu
+        </button>
         <button class="action-btn" @click="toggleOutfits">
-        {{ showOutfits ? 'Paslēpt tērpus' : 'Apskatīt tērpus' }}
+          {{ showOutfits ? 'Paslēpt tērpus' : 'Apskatīt tērpus' }}
+        </button>
+        <button class="action-btn" @click="toggleOutfitForm">
+          Izveidot tērpu
         </button>
  
         </section>
@@ -780,7 +798,6 @@ const clearFilters = () => {
 .actions {
   max-width: 1000px;
   margin: 25px auto;
-  padding: 0 20px;
   display: flex;
   gap: 15px;
   flex-wrap: wrap;

@@ -30,6 +30,14 @@ class ClothingController extends Controller
             'brand' => ['nullable', 'string', 'max:255'],
             'season' => ['nullable', 'string', 'max:255'],
             'purchase_date' => ['nullable', 'date'],
+        ],
+        [
+            'image.image' => 'Augšupielādētais fails nav attēls.',
+            'image.max' => 'Attēla izmērs nedrīkst pārsniegt 2MB.',
+            'category.required' => 'Kategorija ir obligāta.',
+            'colors.required' => 'Jānorāda vismaz viena krāsa.',
+            'colors.array' => 'Krāsai jābūt norādītai pareizā formātā.',
+            'purchase_date.date' => 'Iegādes datumam jābūt derīgam.',
         ]);
 
         $imagePath = null;
