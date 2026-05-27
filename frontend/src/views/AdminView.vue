@@ -2,6 +2,8 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
+const API_URL = import.meta.env.VITE_API_URL
+
 const router = useRouter()
 
 const users = ref([])
@@ -22,7 +24,7 @@ const fetchUsers = async () => {
   message.value = ''
 
   try {
-    const response = await fetch('http://localhost:8000/api/admin/users', {
+    const response = await fetch('${API_URL}/api/admin/users', {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -53,7 +55,7 @@ const deleteUser = async (userId) => {
   }
 
   try {
-    const response = await fetch(`http://localhost:8000/api/admin/users/${userId}`, {
+    const response = await fetch(`${API_URL}/api/admin/users/${userId}`, {
       method: 'DELETE',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -77,7 +79,7 @@ const deleteUser = async (userId) => {
 
 const makeAdmin = async (userId) => {
   try {
-    const response = await fetch(`http://localhost:8000/api/admin/users/${userId}/make-admin`, {
+    const response = await fetch(`${API_URL}/api/admin/users/${userId}/make-admin`, {
       method: 'PATCH',
       headers: {
         Authorization: `Bearer ${token}`,

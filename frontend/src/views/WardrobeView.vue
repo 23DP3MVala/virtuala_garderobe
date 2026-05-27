@@ -2,6 +2,8 @@
 import {useRouter} from 'vue-router'
 import {computed, ref, onMounted} from 'vue'
 
+const API_URL = import.meta.env.VITE_API_URL
+
 const router = useRouter()
 
 const user = JSON.parse(localStorage.getItem('user') || 'null')
@@ -70,7 +72,7 @@ const handleImageChange = (event) => {
 
 const fetchClothes = async () => {
   try {
-    const response = await fetch('http://localhost:8000/api/clothes', {
+    const response = await fetch('${API_URL}/api/clothes', {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -128,7 +130,7 @@ const addClothing = async () => {
   }
 
   try {
-    const response = await fetch('http://localhost:8000/api/clothes', {
+    const response = await fetch('${API_URL}/api/clothes', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -174,7 +176,7 @@ const deleteClothing = async (id) => {
   }
 
   try {
-    const response = await fetch(`http://localhost:8000/api/clothes/${id}`, {
+    const response = await fetch(`${API_URL}/api/clothes/${id}`, {
       method: 'DELETE',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -245,7 +247,7 @@ const toggleOutfitForm = () => {
 
 const fetchOutfits = async () => {
   try {
-    const response = await fetch('http://localhost:8000/api/outfits', {
+    const response = await fetch('${API_URL}/api/outfits', {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -270,7 +272,7 @@ const addOutfit = async () => {
   message.value = ''
 
   try {
-    const response = await fetch('http://localhost:8000/api/outfits', {
+    const response = await fetch('${API_URL}/api/outfits', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -327,7 +329,7 @@ const deleteOutfit = async (id) => {
   }
 
   try {
-    const response = await fetch(`http://localhost:8000/api/outfits/${id}`, {
+    const response = await fetch(`${API_URL}/api/outfits/${id}`, {
       method: 'DELETE',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -489,7 +491,7 @@ const toggleCalendar = () => {
 const fetchCalendarEntries = async () => {
   try {
     const response = await fetch(
-      `http://localhost:8000/api/calendar-entries?year=${selectedYear.value}&month=${selectedMonth.value + 1}`,
+      `${API_URL}/api/calendar-entries?year=${selectedYear.value}&month=${selectedMonth.value + 1}`,
       {
         method: 'GET',
         headers: {
@@ -568,7 +570,7 @@ const saveCalendarDay = async () => {
   message.value = ''
 
   try {
-    const response = await fetch('http://localhost:8000/api/calendar-entries', {
+    const response = await fetch('${API_URL}/api/calendar-entries', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -931,7 +933,7 @@ const toggleStatistics = () => {
         >
           <img
             v-if="item.image"
-            :src="`http://localhost:8000/storage/${item.image}`"
+            :src="`${API_URL}/storage/${item.image}`"
             alt="Apģērba attēls"
           />
 

@@ -3,6 +3,8 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import homeImage from '../assets/garderobe.jpg'
 
+const API_URL = import.meta.env.VITE_API_URL
+
 const activeModal = ref(null)
 const router = useRouter()
 
@@ -34,7 +36,7 @@ const closeModal = () => {
 
 const login = async () => {
   try {
-    const response = await fetch('http://localhost:8000/api/login', {
+    const response = await fetch('${API_URL}/api/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -74,7 +76,7 @@ const login = async () => {
 
 const register = async () => {
   try {
-    const response = await fetch('http://localhost:8000/api/register', {
+    const response = await fetch('${API_URL}/api/register', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
