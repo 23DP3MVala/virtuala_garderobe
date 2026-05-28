@@ -60,8 +60,14 @@ class ClothingController extends Controller
         return response()->json([
             'message' => 'Apģērbs veiksmīgi pievienots',
             'clothing' => $clothing,
-            'image_url' => $imagePath ? asset('storage/' . $imagePath) : null,
-        ], 201);
+            'debug' => [
+                'image_path' => $imagePath,
+                'storage_exists' => $imagePath ? \Illuminate\Support\Facades\Storage::disk('public')->exists($imagePath) : false,
+                'absolute_path' => $imagePath ? storage_path('app/public/' . $imagePath) : null,
+                'file_exists' => $imagePath ? file_exists(storage_path('app/public/' . $imagePath)) : false,
+                'url' => $imagePath ? asset('storage/' . $imagePath) : null,
+            ],
+        ], 201);    
     }
 
     public function destroy(Request $request, Clothing $clothing)
