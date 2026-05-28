@@ -60,6 +60,7 @@ class ClothingController extends Controller
         return response()->json([
             'message' => 'Apģērbs veiksmīgi pievienots',
             'clothing' => $clothing,
+            'image_url' => $imagePath ? asset('storage/' . $imagePath) : null,
         ], 201);
     }
 
