@@ -24,7 +24,7 @@ const fetchUsers = async () => {
   message.value = ''
 
   try {
-    const response = await fetch('${API_URL}/api/admin/users', {
+    const response = await fetch(`${API_URL}/api/admin/users`, {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${token}`,

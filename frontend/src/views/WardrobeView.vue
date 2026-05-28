@@ -72,7 +72,7 @@ const handleImageChange = (event) => {
 
 const fetchClothes = async () => {
   try {
-    const response = await fetch('${API_URL}/api/clothes', {
+    const response = await fetch(`${API_URL}/api/clothes`, {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -130,7 +130,7 @@ const addClothing = async () => {
   }
 
   try {
-    const response = await fetch('${API_URL}/api/clothes', {
+    const response = await fetch(`${API_URL}/api/clothes`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -247,7 +247,7 @@ const toggleOutfitForm = () => {
 
 const fetchOutfits = async () => {
   try {
-    const response = await fetch('${API_URL}/api/outfits', {
+    const response = await fetch(`${API_URL}/api/outfits`, {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -272,7 +272,7 @@ const addOutfit = async () => {
   message.value = ''
 
   try {
-    const response = await fetch('${API_URL}/api/outfits', {
+    const response = await fetch(`${API_URL}/api/outfits`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -570,7 +570,7 @@ const saveCalendarDay = async () => {
   message.value = ''
 
   try {
-    const response = await fetch('${API_URL}/api/calendar-entries', {
+    const response = await fetch(`${API_URL}/api/calendar-entries`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
