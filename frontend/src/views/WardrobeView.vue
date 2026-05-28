@@ -933,7 +933,7 @@ const toggleStatistics = () => {
         >
           <img
             v-if="item.image"
-            :src="`${API_URL}/storage/${item.image}`"
+            :src="`${API_URL}/uploaded-images/${item.image}`"
             alt="Apģērba attēls"
           />
 
