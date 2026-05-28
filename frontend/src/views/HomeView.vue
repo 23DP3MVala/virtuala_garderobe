@@ -17,6 +17,9 @@ const registerPassword = ref('')
 
 const message = ref('')
 
+const loginLoading = ref(false)
+const registerLoading = ref(false)
+
 const openModal = (modalName) => {
   activeModal.value = modalName
   message.value = ''
@@ -75,6 +78,12 @@ const login = async () => {
 }
 
 const register = async () => {
+  if (registerLoading.value) {
+    return
+  }
+  registerLoading.value=true
+  message.value=''
+
   try {
     const response = await fetch(`${API_URL}/api/register`, {
       method: 'POST',
@@ -92,12 +101,26 @@ const register = async () => {
     const data = await response.json()
 
     if (!response.ok) {
-      message.value = data.message || 'Neizdevās izveidot kontu'
+      if (data.errors) {
+        message.value = Object.values(data.errors).flat().join(' ')
+      } else {
+        message.value = data.message || 'Neizdevās izveidot kontu'
+      }
       return
-    }    
+    }
+    localStorage.setItem('token', data.token)
+    localStorage.setItem('user', JSON.stringify(data.user))
+
+    if (data.user.role === 'admin') {
+      router.push('/admin')
+    } else {
+      router.push('/wardrobe')
+    }
 
   } catch (error) {
     message.value = 'Neizdevās savienoties ar serveri'
+  } finally {
+    registerLoading.value = false
   }
 }
 </script>
@@ -179,8 +202,10 @@ const register = async () => {
             placeholder="Parole"
           />
 
-          <button class="submit-btn" @click="register">
-            Izveidot kontu
+          <button class="submit-btn"
+          :disabled="registerLoading"
+          @click="register">
+            {{ registerLoading ? 'Veido kontu...' : 'Izveidot kontu' }}
           </button>
         </div>
 
@@ -370,6 +395,11 @@ const register = async () => {
   margin-bottom: 0;
   text-align: center;
   color: #444;
+}
+
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 @media (max-width: 800px) {
