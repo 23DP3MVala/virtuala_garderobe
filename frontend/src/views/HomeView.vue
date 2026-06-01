@@ -149,7 +149,7 @@ const register = async () => {
       <div class="image-overlay"></div>
       <div class="image-text">
         <h1>Stitch Style</h1>
-        <p>Aizmirsti par ilgu domāšanu pie skapja! Saglabā savus apģērbus digitāli, veido tērpu kombinācijas un plāno, ko vilksi katru dienu. Virtuālā garderobe palīdz ātri atrast piemērotāko apģērbu un gudrāk izmantot to, kas jau ir tavā skapī. </p>
+        <p>Aizmirsti par ilgu domāšanu pie skapja – saglabā savus apģērbus digitāli, veido tērpu kombinācijas un plāno, ko vilksi katru dienu. Virtuālā garderobe palīdz ātri atrast piemērotāko apģērbu un gudrāk izmantot to, kas jau ir tavā skapī. </p>
       </div>
     </section>
 
