@@ -128,7 +128,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-page">
+  <div>
     <header class="admin-header">
       <div>
         <h1>Administratora panelis</h1>
@@ -200,10 +200,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.admin-page {
-  min-height: 100vh;
-}
-
 .admin-header {
   background: white;
   padding: 28px 50px;

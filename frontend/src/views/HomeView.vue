@@ -223,7 +223,6 @@ const register = async () => {
   width: 100%;
   display: grid;
   grid-template-columns: 55% 45%;
-  background: #a8c0cc;
   overflow: hidden;
 }
 

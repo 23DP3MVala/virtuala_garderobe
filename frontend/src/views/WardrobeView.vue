@@ -20,7 +20,7 @@ const logout = () => {
 const clothes = ref([])
 const message = ref('')
 const showAddForm = ref(false)
-const showWardrobe = ref(false)
+const showWardrobe = ref(true)
 
 const category = ref('')
 const colors = ref('')
@@ -91,6 +91,21 @@ const fetchClothes = async () => {
   } catch (error) {
     message.value = 'Neizdevās savienoties ar serveri'
   }
+}
+
+const openWardrobeView = () => {
+  showWardrobe.value = true
+
+  showAddForm.value = false
+  showFilters.value = false
+  showOutfitForm.value = false
+  showOutfits.value = false
+  showCalendar.value = false
+  showStatistics.value = false
+
+  clearMessage()
+
+  fetchClothes()
 }
 
 const addClothing = async () => {
@@ -200,8 +215,11 @@ const deleteClothing = async (id) => {
 
 const toggleAddForm = () => {
   clearMessage()
-  showAddForm.value = !showAddForm.value
-  message.value = ''
+  if (showAddForm.value) {
+    openWardrobeView()
+    return
+  }
+  showAddForm.value = true
   showWardrobe.value = false
   showFilters.value = false
   showOutfitForm.value = false
@@ -234,15 +252,18 @@ const formatDate = (date) => {
 }
 
 const toggleOutfitForm = () => {
-  showOutfitForm.value = !showOutfitForm.value
+  if (showOutfitForm.value) {
+    openWardrobeView()
+    return
+  }
+  showOutfitForm.value = true
+  showWardrobe.value = false
   showAddForm.value = false
   showWardrobe.value = false
   showOutfits.value = false
   showStatistics.value = false
 
-  if (showOutfitForm.value) {
-    fetchClothes()
-  }
+  fetchClothes()
 }
 
 const fetchOutfits = async () => {
@@ -310,7 +331,12 @@ const addOutfit = async () => {
 }
 
 const toggleOutfits = () => {
-  showOutfits.value = !showOutfits.value
+  if (showOutfits.value) {
+    openWardrobeView()
+    return
+  }
+  showOutfits.value = true
+  showWardrobe.value = false
   showAddForm.value = false
   showWardrobe.value = false
   showOutfitForm.value = false
@@ -473,8 +499,12 @@ const calendarDays = computed(() => {
 
 const toggleCalendar = () => {
   clearMessage()
-  showCalendar.value = !showCalendar.value
-
+  if (showCalendar.value) {
+    openWardrobeView()
+    return
+  }
+  showCalendar.value = true
+  showWardrobe.value = false
   showAddForm.value = false
   showWardrobe.value = false
   showFilters.value = false
@@ -482,10 +512,9 @@ const toggleCalendar = () => {
   showOutfits.value = false
   showStatistics.value = false
 
-  if (showCalendar.value) {
-    fetchClothes()
-    fetchCalendarEntries()
-  }
+  fetchClothes()
+  fetchCalendarEntries()
+  
 }
 
 const fetchCalendarEntries = async () => {
@@ -673,8 +702,13 @@ const wardrobeUsagePercent = computed(() => {
 })
 
 const toggleStatistics = () => {
-  showStatistics.value = !showStatistics.value
+  if (showStatistics.value) {
+    openWardrobeView()
+    return
+  }
 
+  showStatistics.value = true
+  showWardrobe.value = false
   showAddForm.value = false
   showWardrobe.value = false
   showFilters.value = false
@@ -682,18 +716,16 @@ const toggleStatistics = () => {
   showOutfits.value = false
   showCalendar.value = false
 
-  if (showStatistics.value) {
-    fetchClothes()
-    fetchCalendarEntries()
-  }
+  fetchClothes()
+  fetchCalendarEntries()
 }
 </script>
 
 <template>
-  <div class="wardrobe-page">
+  <div>
     <header class="header">
       <div>
-        <h1>Mana virtuālā garderobe</h1>
+        <h1>Stitch Style</h1>
         <p>Pārvaldi savus apģērbus, veido tērpus un plāno ikdienas izskatu.</p>
       </div>
 
@@ -729,24 +761,28 @@ const toggleStatistics = () => {
       </section>
 
       <section class="actions">
-        <button class="action-btn" @click="toggleWardrobe">
-          {{ showWardrobe ? 'Paslēpt garderobi' : 'Apskatīt garderobi' }}
-        </button>     
-        <button class="action-btn" @click="toggleAddForm">
+        <button class="action-btn" :class="{active: showAddForm}" @click="toggleAddForm">
           Pievienot apģērbu
         </button>
-        <button class="action-btn" @click="toggleOutfits">
+        <button class="action-btn" :class="{active: showOutfits}" @click="toggleOutfits">
           {{ showOutfits ? 'Paslēpt tērpus' : 'Apskatīt tērpus' }}
         </button>
-        <button class="action-btn" @click="toggleOutfitForm">
+        <button class="action-btn" :class="{active: showOutfitForm}" @click="toggleOutfitForm">
           Izveidot tērpu
         </button>
-        <button class="action-btn" @click="toggleCalendar">
+        <button class="action-btn" :class="{active:showCalendar}" @click="toggleCalendar">
           {{ showCalendar ? 'Paslēpt kalendāru' : 'Kalendārs' }}
         </button>
-        <button class="action-btn" @click="toggleStatistics">
+        <button class="action-btn" :class="{active:showStatistics}" @click="toggleStatistics">
           {{ showStatistics ? 'Paslēpt statistiku' : 'Statistika' }}
         </button>
+        <button
+          v-if="showWardrobe"
+          class="filter-toggle-btn"
+          @click="toggleFilters"
+        >
+          {{ showFilters ? 'Paslēpt filtrus' : 'Filtrēt apģērbu' }}
+        </button>     
         </section>
       <section v-if="showAddForm" class="add-card">
         <h2>Pievienot apģērbu</h2>
@@ -856,14 +892,6 @@ const toggleStatistics = () => {
           {{ message }}
         </p>
       </section> 
-
-      <button
-        v-if="showWardrobe"
-        class="filter-toggle-btn"
-        @click="toggleFilters"
-      >
-        {{ showFilters ? 'Paslēpt filtrus' : 'Filtrēt apģērbu' }}
-      </button>     
 
       <section v-if="showWardrobe && showFilters" class="filter-card">
         <div class="filters-grid">
@@ -1161,10 +1189,6 @@ const toggleStatistics = () => {
 </template>
 
 <style scoped>
-.wardrobe-page {
-  min-height: 100vh;
-}
-
 .header {
   background: white;
   padding: 28px 50px;
@@ -1263,6 +1287,12 @@ const toggleStatistics = () => {
 
 .action-btn:hover,
 .logout-btn:hover {
+  opacity: 0.85;
+}
+
+.action-btn.active {
+  background: #bdbdbd;
+  color: #222;
   opacity: 0.85;
 }
 
@@ -1489,11 +1519,10 @@ const toggleStatistics = () => {
 }
 
 .filter-toggle-btn {
-  margin: 20px 0 0;
   padding: 12px 20px;
   border: none;
   border-radius: 10px;
-  background: #eaeaea;
+  background: #bdbdbd;
   color: #222;
   font-weight: bold;
   cursor: pointer;
