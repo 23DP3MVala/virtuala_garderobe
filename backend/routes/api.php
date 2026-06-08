@@ -25,9 +25,9 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
-    Route::get('/admin/users', [UserController::class, 'index']);
-    Route::delete('/admin/users/{user}', [UserController::class, 'destroy']);
-    Route::patch('/admin/users/{user}/make-admin', [UserController::class, 'makeAdmin']);
+    Route::get('/users', [UserController::class, 'index']);
+    Route::delete('/users/{user}', [UserController::class, 'destroy']);
+    Route::patch('/users/{user}/make-admin', [UserController::class, 'makeAdmin']);
 });
 
 Route::get('/test', function () {
