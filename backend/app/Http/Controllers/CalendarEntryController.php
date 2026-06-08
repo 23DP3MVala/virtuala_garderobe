@@ -79,4 +79,19 @@ class CalendarEntryController extends Controller
             'entry' => $entry->load('clothes'),
         ]);
     }
+
+    public function destroy(Request $request, CalendarEntry $entry)
+    {
+        if ($entry->user_id !== $request->user()->id) {
+            return response()->json([
+                'message' => 'Nav piekļuves šim ierakstam.',
+            ], 403);
+        }
+
+        $entry->delete();
+
+        return response()->json([
+            'message' => 'Kalendāra ieraksts izdzēsts',
+        ]);
+    }
 }

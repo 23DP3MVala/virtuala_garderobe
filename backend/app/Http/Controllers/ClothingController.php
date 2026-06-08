@@ -22,7 +22,7 @@ class ClothingController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'image' => ['nullable', 'image', 'max:2048'],
+            'image' => ['nullable', 'image', 'max:2048', 'mimes:jpeg,png,jpg,webp'],
             'category' => ['required', 'string', 'max:255'],
             'colors' => ['required', 'array', 'min:1'],
             'colors.*' => ['required', 'string', 'max:100'],
@@ -33,6 +33,7 @@ class ClothingController extends Controller
         ],
         [
             'image.image' => 'Augšupielādētais fails nav attēls.',
+            'image.mimes' => 'Augšupielādētājam failam jābūt JPEG, PNG, JPG vai WEBP formātā.',
             'image.max' => 'Attēla izmērs nedrīkst pārsniegt 2MB.',
             'category.required' => 'Kategorija ir obligāta.',
             'colors.required' => 'Jānorāda vismaz viena krāsa.',
@@ -72,9 +73,9 @@ class ClothingController extends Controller
 
     public function destroy(Request $request, Clothing $clothing)
     {
-        if ($clothing->user_id !== $request->user()->id && $request->user()->role !== 'admin') {
+        if ($clothing->user_id !== $request->user()->id) {
             return response()->json([
-                'message' => 'Nav piekļuves šim ierakstam',
+                'message' => 'Nav piekļuves tiesību.',
             ], 403);
         }
 

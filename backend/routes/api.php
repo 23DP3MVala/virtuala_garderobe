@@ -8,8 +8,8 @@ use App\Http\Controllers\ClothingController;
 use App\Http\Controllers\OutfitController;
 use App\Http\Controllers\CalendarEntryController;
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::middleware('throttle:10,1')->post('/register', [AuthController::class, 'register']);
+Route::middleware('throttle:5,1')->post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
@@ -25,9 +25,9 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
-    Route::get('/users', [UserController::class, 'index']);
-    Route::delete('/users/{user}', [UserController::class, 'destroy']);
-    Route::patch('/users/{user}/make-admin', [UserController::class, 'makeAdmin']);
+    Route::get('/admin/users', [UserController::class, 'index']);
+    Route::delete('/admin/users/{user}', [UserController::class, 'destroy']);
+    Route::patch('/admin/users/{user}/make-admin', [UserController::class, 'makeAdmin']);
 });
 
 Route::get('/test', function () {

@@ -55,7 +55,7 @@ class OutfitController extends Controller
 
     public function destroy(Request $request, Outfit $outfit)
     {
-        if ($outfit->user_id !== $request->user()->id && $request->user()->role !== 'admin') {
+        if ($outfit->user_id !== $request->user()->id) {
             return response()->json([
                 'message' => 'Nav piekļuves šim tērpam.',
             ], 403);
