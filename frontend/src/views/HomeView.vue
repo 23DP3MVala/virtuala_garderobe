@@ -52,8 +52,6 @@ const login = async () => {
     })
 
     const data = await response.json()
-    console.log('LOGIN DATA:', data)
-    console.log('USER DATA:', data.user)
 
     if (!response.ok) {
       message.value = data.message || 'Neizdevās pieslēgties'
@@ -62,7 +60,6 @@ const login = async () => {
 
     localStorage.setItem('token', data.token)
     localStorage.setItem('user', JSON.stringify(data.user))
-    console.log('LOCAL STORAGE USER:', localStorage.getItem('user'))
 
     message.value = 'Veiksmīgi pieslēdzies!'
 
