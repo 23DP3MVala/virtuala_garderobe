@@ -32,6 +32,17 @@ class CalendarEntryController extends Controller
         ]);
     }
 
+    public function all(Request $request) 
+    {
+    $entries = CalendarEntry::with('clothes')
+        ->where('user_id', $request->user()->id)
+        ->get();
+
+    return response()->json([
+        'entries' => $entries,
+    ]);
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate(

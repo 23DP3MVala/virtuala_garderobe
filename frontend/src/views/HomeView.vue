@@ -331,7 +331,7 @@ onBeforeUnmount(() => {
 }
 
 .primary {
-  background: #5f8ba1;
+  background: #507688;
   color: white;
 }
 
@@ -395,7 +395,7 @@ onBeforeUnmount(() => {
   padding: 13px;
   border: none;
   border-radius: 10px;
-  background: #5f8ba1;
+  background: #507688;
   color: white;
   font-weight: bold;
   cursor: pointer;

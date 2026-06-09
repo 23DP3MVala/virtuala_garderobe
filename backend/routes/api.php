@@ -21,6 +21,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/outfits', [OutfitController::class, 'store']);
     Route::delete('/outfits/{outfit}', [OutfitController::class, 'destroy']);
     Route::get('/calendar-entries', [CalendarEntryController::class, 'index']);
+    Route::get('/calendar-entries/all', [CalendarEntryController::class, 'all']);
     Route::post('/calendar-entries', [CalendarEntryController::class, 'store']);
 });
 

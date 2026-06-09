@@ -55,6 +55,7 @@ const showOutfitPicker = ref(false)
 const calendarComment = ref('')
 
 const showStatistics = ref(false)
+const statisticsCalendarEntries = ref([])
 
 const clearMessage = () => {
   message.value = ''
@@ -497,26 +498,6 @@ const calendarDays = computed(() => {
   return days
 })
 
-const toggleCalendar = () => {
-  clearMessage()
-  if (showCalendar.value) {
-    openWardrobeView()
-    return
-  }
-  showCalendar.value = true
-  showWardrobe.value = false
-  showAddForm.value = false
-  showWardrobe.value = false
-  showFilters.value = false
-  showOutfitForm.value = false
-  showOutfits.value = false
-  showStatistics.value = false
-
-  fetchClothes()
-  fetchCalendarEntries()
-  
-}
-
 const fetchCalendarEntries = async () => {
   try {
     const response = await fetch(
@@ -541,6 +522,49 @@ const fetchCalendarEntries = async () => {
   } catch (error) {
     message.value = 'Neizdevās savienoties ar serveri'
   }
+}
+
+const fetchAllCalendarEntries = async () => {
+  try {
+    const response = await fetch(`${API_URL}/api/calendar-entries/all`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      message.value = data.message || 'Neizdevās ielādēt statistikas datus'
+      return
+    }
+
+    statisticsCalendarEntries.value = data.entries
+  } catch (error) {
+    message.value = 'Neizdevās savienoties ar serveri'
+  }
+}
+
+const toggleCalendar = () => {
+  clearMessage()
+  if (showCalendar.value) {
+    openWardrobeView()
+    return
+  }
+  showCalendar.value = true
+  showWardrobe.value = false
+  showAddForm.value = false
+  showWardrobe.value = false
+  showFilters.value = false
+  showOutfitForm.value = false
+  showOutfits.value = false
+  showStatistics.value = false
+
+  fetchClothes()
+  fetchCalendarEntries()
+  
 }
 
 const previousMonth = () => {
@@ -690,18 +714,55 @@ const usedClothingIds = computed(() => {
 })
 
 const usedClothingCount = computed(() => {
-  return usedClothingIds.value.length
+  const allClothingIds = new Set(
+    clothes.value.map((item) => Number(item.id))
+  )
+
+  const usedClothingIds = new Set()
+
+  statisticsCalendarEntries.value.forEach((entry) => {
+    const entryClothes = entry.clothes || []
+
+    entryClothes.forEach((item) => {
+      const clothingId = Number(item.id)
+
+      if (allClothingIds.has(clothingId)) {
+        usedClothingIds.add(clothingId)
+      }
+    })
+  })
+
+  return usedClothingIds.size
 })
 
 const wardrobeUsagePercent = computed(() => {
-  if (clothes.value.length === 0) {
+  const allClothingIds = new Set(
+    clothes.value.map((item) => Number(item.id))
+  )
+
+  const usedClothingIds = new Set()
+
+  statisticsCalendarEntries.value.forEach((entry) => {
+    const entryClothes = entry.clothes || []
+
+    entryClothes.forEach((item) => {
+      const clothingId = Number(item.id)
+
+      if (allClothingIds.has(clothingId)) {
+        usedClothingIds.add(clothingId)
+      }
+    })
+  })
+  if (allClothingIds.size === 0) {
     return 0
   }
 
-  return Math.round((usedClothingCount.value / clothes.value.length) * 100)
+  return Math.round((usedClothingIds.size / allClothingIds.size) * 100)
 })
 
-const toggleStatistics = () => {
+const toggleStatistics = async () => {
+  clearMessage()
+
   if (showStatistics.value) {
     openWardrobeView()
     return
@@ -709,15 +770,15 @@ const toggleStatistics = () => {
 
   showStatistics.value = true
   showWardrobe.value = false
+
   showAddForm.value = false
-  showWardrobe.value = false
   showFilters.value = false
   showOutfitForm.value = false
   showOutfits.value = false
   showCalendar.value = false
 
-  fetchClothes()
-  fetchCalendarEntries()
+  await fetchClothes()
+  await fetchAllCalendarEntries()
 }
 </script>
 
@@ -1161,10 +1222,10 @@ const toggleStatistics = () => {
       </div>
     </div>
     <section v-if="showStatistics" class="statistics-card">
-      <h2>Garderobes statistika</h2>
+      <h2 class="mobile-hide">Garderobes statistika</h2>
 
       <p class="statistics-main">
-        Tu lieto {{ wardrobeUsagePercent }}% no savas garderobes.
+        Tu lieto {{wardrobeUsagePercent}}% no savas garderobes.
       </p>
 
       <div class="statistics-grid">
@@ -1522,7 +1583,7 @@ const toggleStatistics = () => {
   padding: 12px 20px;
   border: none;
   border-radius: 10px;
-  background: #5f8ba1;
+  background: #507688;
   color: white;
   font-weight: bold;
   cursor: pointer;
@@ -1830,35 +1891,81 @@ const toggleStatistics = () => {
   .content {
     margin: 20px auto;
   }
-  .stats-grid {
+  .stats-grid, .statistics-grid {
     display: flex;
     flex-direction: row;
     gap: 8px;
     width: 100%;
   }
-  .stat-card {
+  .stat-card, .statistics-box {
     flex: 1;
     min-width: 0;
     padding: 10px 6px;
     text-align: center;
   }
-  .stat-card h3 {
+  .stat-card h3, .statistics-box h3 {
     font-size: 18px;
   }
-  .stat-card p {
+  .stat-card p, .statistics-box p {
     font-size: 12px;
   }
   .welcome-card h2{
     margin: 0;
   }
   .calendar-grid {
-    grid-template-columns: repeat(2, 1fr);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(44px, 52px));
+    justify-content: center;
+    gap: 4px;
+  }
+  .calendar-header {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .calendar-header h2 {
+    font-size: 17px;
+    margin: 0;
+  }
+  .calendar-header button {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font-size: 14px;
+    border-radius: 50%;
   }
   .calendar-day {
-    min-height: 90px;
+    min-height: 38px;
+    padding: 4px;
+    border-radius: 8px;
+    aspect-ratio: 1 / 1;
   }
-  .statistics-grid {
-    grid-template-columns: 1fr;
+  .day-number {
+    font-size: 11px;
+    top: 5px;
+    left: 5px;
+  }
+  .plus {
+    font-size: 16px;
+  }
+  .calendar-count {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    border-radius: 50%;
+    font-size: 10px;
+    bottom: 3px;
+    left: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .comment-indicator {
+    font-size: 10px;
+    bottom: 3px;
+    right: 4px;
+  }
+  .statistics-main {
+    margin: 0 0 25px 0;
   }
 }
 </style>
