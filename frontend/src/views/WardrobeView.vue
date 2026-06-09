@@ -726,7 +726,7 @@ const toggleStatistics = () => {
     <header class="header">
       <div>
         <h1>Stitch Style</h1>
-        <p>Pārvaldi savus apģērbus, veido tērpus un plāno ikdienas izskatu.</p>
+        <p class="mobile-hide">Pārvaldi savus apģērbus, veido tērpus un plāno ikdienas izskatu.</p>
       </div>
 
       <button class="logout-btn" @click="logout">
@@ -737,7 +737,7 @@ const toggleStatistics = () => {
     <main class="content">
       <section class="welcome-card">
         <h2>{{ userName }}, sveicināti garderobē!</h2>
-        <p>
+        <p class="mobile-hide">
           Šeit vari pievienot apģērbus, sakārtot tos pēc kategorijām
           un veidot apģērbu kombinācijas.
         </p>
@@ -1813,15 +1813,45 @@ const toggleStatistics = () => {
 
 @media (max-width: 700px) {
   .header {
+    display: flex;
     padding: 24px;
-    flex-direction: column;
-    gap: 18px;
-    align-items: flex-start;
+    flex-direction: row;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mobile-hide {
+    display: none;
+  }
+  .logout-btn {
+    align-self: center;
+    margin-left: auto;
+  }
+  .content {
+    margin: 20px auto;
   }
   .stats-grid {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    width: 100%;
   }
-    .calendar-grid {
+  .stat-card {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .stat-card h3 {
+    font-size: 18px;
+  }
+  .stat-card p {
+    font-size: 12px;
+  }
+  .welcome-card h2{
+    margin: 0;
+  }
+  .calendar-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .calendar-day {

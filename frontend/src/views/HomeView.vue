@@ -426,28 +426,26 @@ onBeforeUnmount(() => {
 
 @media (max-width: 800px) {
   .home-page {
-    height: auto;
     min-height: 100vh;
-    grid-template-columns: 1fr;
-    overflow: auto;
+    display: flex;
   }
 
   .image-side {
-    order: -1;
-    height: 45vh;
+    display: none;
   }
 
   .content-side {
-    height: auto;
-    min-height: 55vh;
+    width: 100%;
+    min-height: 100vh;
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
 
-  .image-text h1 {
-    font-size: 34px;
-  }
-
-  .image-text p {
-    font-size: 16px;
+  .main-card {
+    max-width: 420px;
+    width: 100%;
   }
 }
 </style>
