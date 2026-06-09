@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import {ref, onMounted, onBeforeUnmount} from 'vue'
 import { useRouter } from 'vue-router'
 import homeImage from '../assets/garderobe.jpg'
 
@@ -123,6 +123,22 @@ const register = async () => {
     registerLoading.value = false
   }
 }
+
+// aizvērt logu ar Esc
+
+const handleEscKey = (event) => {
+  if (event.key === 'Escape') {
+    closeModal()
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleEscKey)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleEscKey)
+})
 </script>
 
 <template>
@@ -153,53 +169,53 @@ const register = async () => {
       </div>
     </section>
 
-    <div v-if="activeModal" class="modal-overlay" @click.self="closeModal">
+    <div v-if="activeModal" class="modal-overlay" role="dialog" aria-modal="true" :aria-labelledby="activeModal === 'login' ? 'login-title' : 'register-title'" @click.self="closeModal">
       <div class="modal">
-        <button class="close-btn" @click="closeModal">
+        <button class="close-btn" type="button" aria-label="Aizvērt logu" @click="closeModal">
           ×
         </button>
 
         <!-- LOGIN POPUP -->
         <div v-if="activeModal === 'login'">
-          <h2>Pieslēgties</h2>
-
-          <input
+          <h2 id="login-title">Pieslēgties</h2>
+          <label for="login-email">E-pasts</label>
+          <input id="login-email"
             v-model="loginEmail"
             type="email"
-            placeholder="E-pasts"
+            autocomplete="email"
           />
-
-          <input
+          <label for="login-password">Parole</label>
+          <input id="login-password"
             v-model="loginPassword"
             type="password"
-            placeholder="Parole"
+            autocomplete="current-password"
           />
 
-          <button class="submit-btn" @click="login">
+          <button class="submit-btn" type="button" @click="login">
             Pieslēgties
           </button>
         </div>
 
         <!-- REGISTER POPUP -->
         <div v-if="activeModal === 'register'">
-          <h2>Izveidot kontu</h2>
-
-          <input
+          <h2 id="register-title">Izveidot kontu</h2>
+          <label for="register-name">Vārds</label>
+          <input id="register-name"
             v-model="registerName"
             type="text"
-            placeholder="Vārds"
+            autocomplete="name"
           />
-
-          <input
+          <label for="register-email">E-pasts</label>
+          <input id="register-email"
             v-model="registerEmail"
             type="email"
-            placeholder="E-pasts"
+            autocomplete="email"
           />
-
-          <input
+          <label for="register-password">Parole</label>
+          <input id="register-password"
             v-model="registerPassword"
             type="password"
-            placeholder="Parole"
+            autocomplete="new-password"
           />
 
           <button class="submit-btn"
@@ -209,7 +225,7 @@ const register = async () => {
           </button>
         </div>
 
-        <p v-if="message" class="message">
+        <p v-if="message" class="message" role="alert">
           {{ message }}
         </p>
       </div>
@@ -250,7 +266,7 @@ const register = async () => {
 .image-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.60);
+  background: rgba(0, 0, 0, 0.65);
 }
 
 .image-text {
@@ -315,7 +331,7 @@ const register = async () => {
 }
 
 .primary {
-  background: #222;
+  background: #5f8ba1;
   color: white;
 }
 
@@ -363,9 +379,15 @@ const register = async () => {
   width: 100%;
   box-sizing: border-box;
   padding: 12px;
-  margin-bottom: 12px;
   border: 1px solid #ccc;
   border-radius: 8px;
+}
+
+.modal label {
+  display: block;
+  margin: 10px 2px 5px;
+  font-weight: 500;
+  text-align: left;
 }
 
 .submit-btn {
@@ -373,10 +395,11 @@ const register = async () => {
   padding: 13px;
   border: none;
   border-radius: 10px;
-  background: #222;
+  background: #5f8ba1;
   color: white;
   font-weight: bold;
   cursor: pointer;
+  margin-top: 25px;
 }
 
 .close-btn {

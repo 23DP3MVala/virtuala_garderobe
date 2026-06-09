@@ -962,7 +962,7 @@ const toggleStatistics = () => {
           <img
             v-if="item.image"
             :src="`${API_URL}/uploaded-images/${item.image}`"
-            alt="Apģērba attēls"
+            :alt="`${item.category} attēls`"
           />
 
           <div v-else class="no-image">
@@ -1522,8 +1522,8 @@ const toggleStatistics = () => {
   padding: 12px 20px;
   border: none;
   border-radius: 10px;
-  background: #bdbdbd;
-  color: #222;
+  background: #5f8ba1;
+  color: white;
   font-weight: bold;
   cursor: pointer;
 }
