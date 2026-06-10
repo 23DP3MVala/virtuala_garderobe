@@ -1273,7 +1273,7 @@ const toggleStatistics = async () => {
   padding: 11px 18px;
   border: none;
   border-radius: 10px;
-  background: #222;
+  background: #507688;
   color: white;
   font-weight: bold;
   cursor: pointer;
@@ -1392,7 +1392,7 @@ const toggleStatistics = async () => {
   padding: 13px 20px;
   border: none;
   border-radius: 10px;
-  background: #222;
+  background: #507688;
   color: white;
   font-weight: bold;
   cursor: pointer;
